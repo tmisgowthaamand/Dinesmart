@@ -86,12 +86,12 @@ export function Hero() {
         </div>
 
         <div className="relative">
-          <div className="h-[360px] w-full overflow-hidden rounded-3xl border border-gray-700 shadow-2xl sm:h-[440px]">
+          <div className="h-[260px] w-full overflow-hidden rounded-3xl border border-gray-700 shadow-2xl sm:h-[380px] lg:h-[420px]">
             <SmoothImage
-              src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=75"
+              src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=720&q=70"
               alt="DineSmart Indian Feast"
-              widthHint={900}
-              qualityHint={75}
+              widthHint={720}
+              qualityHint={70}
               priority
             />
           </div>

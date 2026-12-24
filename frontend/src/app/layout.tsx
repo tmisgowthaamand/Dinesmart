@@ -40,6 +40,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${playfair.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+      </head>
       <body
         suppressHydrationWarning
         className="min-h-screen overflow-x-hidden bg-cream font-sans text-secondary antialiased"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { cn, optimizeImageUrl } from "@/lib/utils";
 
 const FALLBACK_IMAGE =
@@ -23,12 +23,20 @@ export function SmoothImage({
   priority = false,
   ...props
 }: SmoothImageProps) {
-  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState(priority);
   const [errored, setErrored] = useState(false);
 
   const resolvedSrc = errored
     ? FALLBACK_IMAGE
     : optimizeImageUrl(src, widthHint, qualityHint);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [resolvedSrc]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-orange-100/60">
@@ -39,6 +47,7 @@ export function SmoothImage({
         />
       )}
       <img
+        ref={imgRef}
         src={resolvedSrc}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
@@ -52,7 +61,7 @@ export function SmoothImage({
           setLoaded(true);
         }}
         className={cn(
-          "h-full w-full object-cover transition-opacity duration-300 ease-out",
+          "h-full w-full object-cover transition-opacity duration-200 ease-out",
           loaded ? "opacity-100" : "opacity-0",
           className
         )}
