@@ -4,13 +4,41 @@ import React from "react";
 import Link from "next/link";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import { useAuth } from "@/context/AuthContext";
 import { CartItem } from "@/components/restaurant/CartItem";
 import { formatINR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function CartPage() {
-  const { items, subtotal, tax, total, tableNumber, clearCart } = useCart();
+  const { user, loading: authLoading } = useAuth();
+  const { items, subtotal, tax, total, tableNumber, clearCart, qrToken } = useCart();
+
+  if (!authLoading && !user && !qrToken) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <Card>
+          <CardContent className="p-8">
+            <ShoppingBag className="mx-auto h-12 w-12 text-primary" />
+            <h1 className="mt-3 font-display text-2xl font-bold text-secondary">
+              Sign in to Order
+            </h1>
+            <p className="mt-2 text-sm text-gray-600">
+              Please sign in or create a customer account so your cart and orders are saved to your profile.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link href="/login">
+                <Button>Sign In</Button>
+              </Link>
+              <Link href="/register">
+                <Button variant="outline">Register</Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">

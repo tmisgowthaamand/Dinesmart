@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CreditCard, Smartphone, Banknote } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import { useAuth } from "@/context/AuthContext";
 import { OrderType, PaymentMethod, RestaurantTable } from "@/types";
 import { tableService } from "@/services/table.service";
 import { orderService } from "@/services/order.service";
@@ -22,6 +24,7 @@ const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; icon: typeof Smart
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const { items, subtotal, tax, total, qrToken, tableNumber, clearCart } = useCart();
   const { toast } = useToast();
 
@@ -71,6 +74,31 @@ export default function CheckoutPage() {
       setSubmitting(false);
     }
   };
+
+  if (!authLoading && !user && !qrToken) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <Card>
+          <CardContent className="p-8">
+            <h1 className="font-display text-2xl font-bold text-secondary">
+              Sign in to Complete Your Order
+            </h1>
+            <p className="mt-2 text-sm text-gray-600">
+              Already a customer? Sign in, or register in seconds to place and track your order.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link href="/login">
+                <Button>Sign In</Button>
+              </Link>
+              <Link href="/register">
+                <Button variant="outline">Register</Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (placedOrderNumber) {
     return (

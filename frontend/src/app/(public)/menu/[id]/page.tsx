@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Clock,
@@ -15,6 +15,7 @@ import {
 import { MenuItem } from "@/types";
 import { menuService } from "@/services/menu.service";
 import { useCart } from "@/hooks/useCart";
+import { useAuth } from "@/context/AuthContext";
 import { formatINR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { FoodCard } from "@/components/restaurant/FoodCard";
@@ -22,9 +23,11 @@ import { SmoothImage } from "@/components/ui/smooth-image";
 import { useToast } from "@/components/ui/toast";
 
 export default function ProductDetailPage() {
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const id = params?.id || "";
-  const { addItem, itemCount } = useCart();
+  const { user } = useAuth();
+  const { addItem, itemCount, qrToken } = useCart();
   const { toast } = useToast();
 
   const [item, setItem] = useState<MenuItem | null>(null);
@@ -71,6 +74,11 @@ export default function ProductDetailPage() {
   }
 
   const handleAdd = () => {
+    if (!user && !qrToken) {
+      toast("Please sign in or register to add items to your cart", "error");
+      router.push("/login");
+      return;
+    }
     addItem(item, quantity);
     toast(`${quantity}x ${item.name} added to cart`);
   };

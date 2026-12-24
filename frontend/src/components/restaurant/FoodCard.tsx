@@ -2,22 +2,31 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Minus, ShoppingCart, ArrowUpRight } from "lucide-react";
 import { MenuItem } from "@/types";
 import { formatINR } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { SmoothImage } from "@/components/ui/smooth-image";
 import { useToast } from "@/components/ui/toast";
 
 export function FoodCard({ item }: { item: MenuItem }) {
-  const { items, addItem, updateQuantity } = useCart();
+  const router = useRouter();
+  const { user } = useAuth();
+  const { items, addItem, updateQuantity, qrToken } = useCart();
   const { toast } = useToast();
 
   const cartEntry = items.find((e) => e.menuItem.id === item.id);
   const qty = cartEntry?.quantity ?? 0;
 
   const handleAdd = () => {
+    if (!user && !qrToken) {
+      toast("Please sign in or register to add items to your cart", "error");
+      router.push("/login");
+      return;
+    }
     addItem(item, 1);
     toast(`${item.name} added to cart`);
   };

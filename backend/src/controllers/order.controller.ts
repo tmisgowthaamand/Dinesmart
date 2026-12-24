@@ -30,9 +30,11 @@ export const orderController = {
 
   async createOrder(req: NextRequest) {
     try {
-      const user = await getOptionalAuth();
       const body = await req.json();
       const parsed = createOrderSchema.parse(body);
+
+      // Web orders (DINE_IN / TAKEAWAY) require an authenticated user; QR table orders may be guest or authenticated
+      const user = parsed.qrToken ? await getOptionalAuth() : await requireAuth();
 
       // Discount can only be applied by staff (POS/Admin)
       const discountPercent =

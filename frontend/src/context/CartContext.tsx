@@ -1,8 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { CartEntry, MenuItem } from "@/types";
 import { DEFAULT_TAX_RATE } from "@/config/constants";
+import { useAuth } from "./AuthContext";
 
 interface CartContextValue {
   items: CartEntry[];
@@ -23,9 +24,16 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
   const [items, setItems] = useState<CartEntry[]>([]);
   const [qrToken, setQrToken] = useState<string | null>(null);
   const [tableNumber, setTableNumber] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user && !qrToken) {
+      setItems([]);
+    }
+  }, [user, authLoading, qrToken]);
 
   const setTableSession = (token: string | null, tableNum: number | null) => {
     setQrToken(token);
