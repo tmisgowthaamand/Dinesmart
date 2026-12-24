@@ -37,9 +37,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-cream md:flex-row">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-cream md:flex-row">
       <Sidebar />
-      <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">{children}</main>
+      <main className="min-w-0 flex-1 overflow-x-clip p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );
 }

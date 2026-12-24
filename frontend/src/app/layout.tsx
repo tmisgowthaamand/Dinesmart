@@ -46,7 +46,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="min-h-screen overflow-x-hidden bg-cream font-sans text-secondary antialiased"
+        className="min-h-screen overflow-x-clip bg-cream font-sans text-secondary antialiased"
       >
         <AuthProvider>
           <CartProvider>
