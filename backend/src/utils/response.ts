@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { AppError } from "./errors";
 
 export function ok<T>(data: T, message = "Operation completed successfully", status = 200) {
+  console.log(`[RES ${status}] ${message}`);
   return NextResponse.json(
     {
       success: true,
@@ -18,6 +19,7 @@ export function created<T>(data: T, message = "Resource created successfully") {
 }
 
 export function fail(message: string, error?: string, status = 400) {
+  console.error(`[ERR ${status}] ${message} | ${error ?? message}`);
   return NextResponse.json(
     {
       success: false,
@@ -38,6 +40,6 @@ export function handleApiError(err: unknown) {
     return fail("Validation failed", details, 400);
   }
 
-  console.error("[DineSmart API Error]", err);
+  console.error("[ERR 500] Unhandled API Error:", err);
   return fail("An unexpected error occurred", "Internal server error", 500);
 }
