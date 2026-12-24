@@ -44,12 +44,9 @@ npm install
 npm run dev -- --port 3000
 ```
 
-## Development Demo Accounts
-*(Seeded via `npx prisma db seed` — password for all demo accounts: `DineSmart@123`)*
-- **Admin:** `admin@dinesmart.in`
-- **Kitchen:** `kitchen@dinesmart.in`
-- **Cashier:** `cashier@dinesmart.in`
-- **Customer:** `customer@dinesmart.in`
+## Authentication & Roles
+- Public registration (`/register`) creates `CUSTOMER` accounts.
+- Staff roles (`ADMIN`, `KITCHEN`, `CASHIER`) are managed in PostgreSQL via Prisma seed/admin setup.
 
 ## Verification
 Run production builds in both folders:
