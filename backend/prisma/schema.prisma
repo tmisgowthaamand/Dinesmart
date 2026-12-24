@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  KITCHEN
+  CASHIER
+  CUSTOMER
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  QR_DINE_IN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  UPI
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  phone        String?
+  passwordHash String
+  role         Role          @default(CUSTOMER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  orders       Order[]
+  reservations Reservation[]
+
+  @@index([role])
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+  sortOrder   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  menuItems   MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  categoryId  String
+  name        String
+  description String
+  price       Decimal     @db.Decimal(10, 2)
+  image       String
+  isVeg       Boolean     @default(true)
+  isAvailable Boolean     @default(true)
+  isDeleted   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems  OrderItem[]
+
+  @@index([categoryId])
+  @@index([isVeg, isAvailable, isDeleted])
+}
+
+model RestaurantTable {
+  id           String        @id @default(cuid())
+  tableNumber  Int           @unique
+  capacity     Int
+  qrToken      String        @unique
+  status       TableStatus   @default(AVAILABLE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  orders       Order[]
+  reservations Reservation[]
+
+  @@index([status])
+}
+
+model Reservation {
+  id            String            @id @default(cuid())
+  userId        String?
+  tableId       String
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  startTime     DateTime
+  endTime       DateTime
+  guestCount    Int
+  status        ReservationStatus @default(CONFIRMED)
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  table         RestaurantTable   @relation(fields: [tableId], references: [id], onDelete: Restrict)
+
+  @@index([tableId, startTime, endTime])
+  @@index([userId])
+  @@index([status])
+}
+
+model Order {
+  id          String           @id @default(cuid())
+  orderNumber String           @unique
+  userId      String?
+  tableId     String?
+  orderType   OrderType        @default(DINE_IN)
+  status      OrderStatus      @default(PENDING)
+  subtotal    Decimal          @db.Decimal(10, 2)
+  tax         Decimal          @db.Decimal(10, 2)
+  discount    Decimal          @default(0) @db.Decimal(10, 2)
+  total       Decimal          @db.Decimal(10, 2)
+  notes       String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  table       RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  items       OrderItem[]
+  payments    Payment[]
+  invoice     Invoice?
+
+  @@index([userId])
+  @@index([tableId])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  menuItemId String
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  notes      String?
+  createdAt  DateTime @default(now())
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  orderId   String
+  amount    Decimal       @db.Decimal(10, 2)
+  method    PaymentMethod
+  status    PaymentStatus @default(PAID)
+  reference String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  order     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  invoiceNumber String   @unique
+  subtotal      Decimal  @db.Decimal(10, 2)
+  tax           Decimal  @db.Decimal(10, 2)
+  discount      Decimal  @default(0) @db.Decimal(10, 2)
+  total         Decimal  @db.Decimal(10, 2)
+  createdAt     DateTime @default(now())
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model RestaurantSettings {
+  id        String   @id @default(cuid())
+  name      String   @default("DineSmart Spice Kitchen")
+  address   String   @default("42 Anna Salai, Teynampet, Chennai, Tamil Nadu 600018")
+  phone     String   @default("+91 44 2432 8899")
+  email     String   @default("hello@dinesmart.in")
+  taxRate   Decimal  @default(5.00) @db.Decimal(5, 2)
+  currency  String   @default("INR")
+  timezone  String   @default("Asia/Kolkata")
+  updatedAt DateTime @updatedAt
+}
